@@ -67,12 +67,12 @@ export function createModuleCommand() {
                 projectId = requireActiveProject(config).id;
             }
             const modules = await fetchAll(client, `workspaces/${ws}/projects/${projectId}/modules/`);
-            if (modules.length === 0) {
-                printInfo("No modules found.");
-                return;
-            }
             if (opts.json) {
                 printJson(modules);
+                return;
+            }
+            if (modules.length === 0) {
+                printInfo("No modules found.");
                 return;
             }
             const rows = modules.map((m) => [

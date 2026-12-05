@@ -47,13 +47,13 @@ export function createLabelCommand(): Command {
           `workspaces/${ws}/projects/${projectId}/labels/`,
         );
 
-        if (labels.length === 0) {
-          printInfo("No labels found.");
+        if (opts.json) {
+          printJson(labels);
           return;
         }
 
-        if (opts.json) {
-          printJson(labels);
+        if (labels.length === 0) {
+          printInfo("No labels found.");
           return;
         }
 

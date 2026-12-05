@@ -63,12 +63,12 @@ export function createCycleCommand() {
                 projectId = requireActiveProject(config).id;
             }
             const cycles = await fetchAll(client, `workspaces/${ws}/projects/${projectId}/cycles/`);
-            if (cycles.length === 0) {
-                printInfo("No cycles found.");
-                return;
-            }
             if (opts.json) {
                 printJson(cycles);
+                return;
+            }
+            if (cycles.length === 0) {
+                printInfo("No cycles found.");
                 return;
             }
             const rows = cycles.map((c) => [

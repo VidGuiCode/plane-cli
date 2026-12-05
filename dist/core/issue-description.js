@@ -1,6 +1,23 @@
-import { readFileSync } from "node:fs";
+import { readInputSync } from "./read-input.js";
 import { getErrorMessage, ValidationError } from "./errors.js";
 import { markdownToHtml } from "./markdown.js";
+/**
+ * Removes whitespace-only text between tags. Plane's editor turns each such
+ * text node (for example "\n" between "</li>" and "<li>") into an empty
+ * paragraph or an empty list item. Content inside <pre> stays unchanged.
+ */
+export function compactHtml(html) {
+    return html
+        .split(/(<pre[\s>][\s\S]*?<\/pre>)/i)
+        .map((part, index) => index % 2 === 1
+        ? part
+        : part
+            .replace(/>\s+</g, "><")
+            .replace(/^\s+(?=<)/, "")
+            .replace(/(?<=>)\s+$/, ""))
+        .join("")
+        .trim();
+}
 export function readIssueDescription(fields) {
     const { description, descriptionHtml, descriptionFile, descriptionMarkdown } = fields;
     if ([description, descriptionHtml, descriptionFile, descriptionMarkdown].filter((value) => value !== undefined).length > 1) {
@@ -9,12 +26,15 @@ export function readIssueDescription(fields) {
     if (descriptionMarkdown !== undefined) {
         return descriptionMarkdown === "" ? "" : markdownToHtml(descriptionMarkdown);
     }
+    if (descriptionHtml !== undefined) {
+        return compactHtml(descriptionHtml);
+    }
     if (descriptionFile === undefined) {
-        return descriptionHtml ?? (description === undefined ? undefined : `<p>${description}</p>`);
+        return description === undefined ? undefined : `<p>${description}</p>`;
     }
     let input;
     try {
-        input = readFileSync(descriptionFile === "-" ? 0 : descriptionFile, "utf8");
+        input = readInputSync(descriptionFile);
     }
     catch (error) {
         const source = descriptionFile === "-" ? "stdin" : JSON.stringify(descriptionFile);

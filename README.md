@@ -43,6 +43,8 @@ plane issue mine
 
 The CLI saves your active account, workspace, and project for future commands. Use `plane issue get PROJ-42` to open an issue in the terminal or `plane issue create` to create one interactively.
 
+Try the optional [terminal dashboard](docs/commands.md#terminal-dashboard) with sample issues by running `plane dashboard --demo` after building the companion binary.
+
 ## Everyday workflows
 
 | To | Run |

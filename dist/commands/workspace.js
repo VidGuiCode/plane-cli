@@ -31,12 +31,13 @@ export function createWorkspaceCommand() {
                 printTable(rows, ["WORKSPACE", "NAME"]);
                 return;
             }
+            if (opts.json)
+                printJson([]);
+            else
+                printInfo("No workspaces found.");
         }
         catch (err) {
             const config = loadConfig();
-            if (opts.json) {
-                // allow fallback below if possible; otherwise preserve structured error on failure
-            }
             const slugs = config.profiles
                 .map((p) => p.defaultWorkspace)
                 .filter((s) => !!s);

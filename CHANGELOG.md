@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- `plane dashboard` opens an optional keyboard-driven inbox for browsing, filtering, and changing the state of project issues.
+- `plane dashboard --demo` starts a local workspace with sample projects and issues that reset when you quit.
+- The dashboard supports workspace-wide issues, a workflow board, filters, saved views, account and workspace selection, and issue and project actions. It includes all 13 Solidtime palettes and a demo timer with history and totals.
+- The dashboard has a workspace sidebar, a Work Items toolbar, and a board with workflow lanes and compact issue cards. Demo mode opens a populated board with sample work across six projects.
+- Open tickets use a wider reading pane with formatted descriptions, links, and mentions. The ticket toolbar provides editing, comments, sub-items, sharing, and feedback controls, with rich samples in demo mode.
+- Empty results from `issue list`, `issue mine`, `project list`, and `state list` return `[]` in JSON mode.
+- Empty results from `comment list`, `cycle list`, `label list`, `module list`, `workspace list`, and `account list` also return `[]` in JSON mode.
+- `account list --safe` lists saved accounts without tokens.
+- `issue panel` reads and changes ticket links, votes, and subscriptions. Dry runs report `apiVersion` and the relative `path`.
+- `issue get --json` includes `descriptionText`. Expanded state objects now fill `state_id` (before: `null`). `discover members` includes `userId`.
+- Hidden `--value-from-stdin=<flag>` reads the value of `--description-markdown`, `--description-html`, `--message`, or `--content` from stdin. The dashboard uses it, so long descriptions do not hit command-line length limits.
+- Dashboard: temporary configuration copies are removed on quit and on panic, and copies older than one hour are removed on start. The settings file is readable only by its owner. A worker error is reported as a failed request. The account picker says that Enter also sets the CLI default account.
+- `plane dashboard --demo` removes its temporary directory on SIGTERM and SIGHUP.
+- GitHub Actions in all workflows are pinned by commit SHA.
+- Reading stdin (`--description-file -`, `--file -`, `--from-json -`) no longer fails with EAGAIN when stdin is a non-blocking pipe.
+- `--description-markdown` keeps one list when blank lines separate the items. Before, `1. a` and `2. b` with a blank line between became two lists, each numbered 1.
+- `--description-html` removes whitespace-only text between tags (outside `<pre>`). Plane changed each line break between tags into an empty paragraph or an empty list item.
+
 - `module add` and `cycle add` accept a repeatable `--issues <refs>` option (comma-separated) as an alternative to the positional issue list: `plane module add "Website Deployment" --issues ROADMAP-157,158`.
 - Markdown descriptions: `--description-markdown <markdown>` on `issue create`/`update` (and `descriptionMarkdown` in bulk specs) converts a safe Markdown subset to HTML; `issue get --markdown` renders the stored description back as Markdown.
 - `issue list` and `issue mine` accept `--project ALL` to list issues across every project in the workspace in one call, with all existing filters (`--search`, `--state`, `--priority`, `--assignee`, `--updated-since`, `--fields`, `--columns`) applied per project.

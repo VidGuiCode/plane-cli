@@ -13,14 +13,23 @@ export function createAccountCommand(): Command {
     .command("list")
     .description("List saved accounts")
     .option("--json", "Output raw JSON")
-    .action((opts: { json?: boolean }) => {
+    .option("--safe", "Omit API tokens from JSON")
+    .action((opts: { json?: boolean; safe?: boolean }) => {
       const config = loadConfig();
-      if (config.profiles.length === 0) {
-        printInfo("No accounts saved. Run: plane login");
+      if (opts.json) {
+        printJson(
+          opts.safe
+            ? config.profiles.map(({ name, baseUrl, defaultWorkspace }) => ({
+                name,
+                baseUrl,
+                defaultWorkspace,
+              }))
+            : config.profiles,
+        );
         return;
       }
-      if (opts.json) {
-        printJson(config.profiles);
+      if (config.profiles.length === 0) {
+        printInfo("No accounts saved. Run: plane login");
         return;
       }
       const rows = config.profiles.map((p) => [

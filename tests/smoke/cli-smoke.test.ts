@@ -57,6 +57,7 @@ describe("CLI smoke tests", () => {
       "completion",
       "account",
       "where",
+      "dashboard",
       "workspace",
       "project",
       "members",

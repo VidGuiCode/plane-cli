@@ -25,12 +25,12 @@ export function createCommentCommand() {
             const style = client.issuesSegment();
             const { issueId, projectId } = await resolveCommentIssueTarget(ws, issueRef, opts.project, config, client, style);
             const comments = await fetchAll(client, `workspaces/${ws}/projects/${projectId}/${style}/${issueId}/comments/`);
-            if (comments.length === 0) {
-                printInfo("No comments found.");
-                return;
-            }
             if (opts.json) {
                 printJson(comments);
+                return;
+            }
+            if (comments.length === 0) {
+                printInfo("No comments found.");
                 return;
             }
             const rows = comments.map((comment) => [

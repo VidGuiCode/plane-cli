@@ -92,13 +92,13 @@ export function createCycleCommand(): Command {
           `workspaces/${ws}/projects/${projectId}/cycles/`,
         );
 
-        if (cycles.length === 0) {
-          printInfo("No cycles found.");
+        if (opts.json) {
+          printJson(cycles);
           return;
         }
 
-        if (opts.json) {
-          printJson(cycles);
+        if (cycles.length === 0) {
+          printInfo("No cycles found.");
           return;
         }
 

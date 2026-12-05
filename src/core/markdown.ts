@@ -114,7 +114,10 @@ export function markdownToHtml(markdown: string): string {
       continue;
     }
     if (line.trim() === "") {
-      flushAll();
+      // Keep a list open across blank lines ("1. a\n\n2. b" is one list). Any other
+      // line after the blank line closes it.
+      flushParagraph();
+      flushQuote();
       continue;
     }
     flushList();

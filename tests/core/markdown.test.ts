@@ -14,6 +14,14 @@ describe("markdownToHtml", () => {
     expect(markdownToHtml("1. one\n2. two")).toBe("<ol><li>one</li><li>two</li></ol>");
   });
 
+  it("keeps one list across blank lines between items", () => {
+    expect(markdownToHtml("1. one\n\n2. two\n\n3. three")).toBe(
+      "<ol><li>one</li><li>two</li><li>three</li></ol>",
+    );
+    expect(markdownToHtml("- a\n\n- b\n\nAfter")).toBe("<ul><li>a</li><li>b</li></ul><p>After</p>");
+    expect(markdownToHtml("- a\n\n1. b")).toBe("<ul><li>a</li></ul><ol><li>b</li></ol>");
+  });
+
   it("converts links, blockquotes, and fenced code blocks", () => {
     expect(markdownToHtml("[docs](https://plane.so)")).toBe(
       '<p><a href="https://plane.so">docs</a></p>',
@@ -44,7 +52,9 @@ describe("htmlToMarkdown", () => {
       "[docs](https://plane.so)",
     );
     expect(htmlToMarkdown("<blockquote><p>quoted</p></blockquote>")).toBe("> quoted");
-    expect(htmlToMarkdown("<pre><code>let x = 1 &lt; 2;</code></pre>")).toBe("```\nlet x = 1 < 2;\n```");
+    expect(htmlToMarkdown("<pre><code>let x = 1 &lt; 2;</code></pre>")).toBe(
+      "```\nlet x = 1 < 2;\n```",
+    );
   });
 
   it("round-trips a structured document", () => {

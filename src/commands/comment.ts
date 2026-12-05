@@ -45,13 +45,13 @@ export function createCommentCommand(): Command {
             `workspaces/${ws}/projects/${projectId}/${style}/${issueId}/comments/`,
           );
 
-          if (comments.length === 0) {
-            printInfo("No comments found.");
+          if (opts.json) {
+            printJson(comments);
             return;
           }
 
-          if (opts.json) {
-            printJson(comments);
+          if (comments.length === 0) {
+            printInfo("No comments found.");
             return;
           }
 

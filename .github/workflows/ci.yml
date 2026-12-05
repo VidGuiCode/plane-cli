@@ -12,10 +12,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -36,3 +36,17 @@ jobs:
 
       - name: Test
         run: npm run test
+
+      - name: Build dashboard
+        run: cargo build --locked --manifest-path tui/Cargo.toml
+
+      - name: Test dashboard renderer
+        run: cargo test --locked --manifest-path tui/Cargo.toml
+
+      - name: Test dashboard with the packed CLI
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP/plane-dashboard-test" "$RUNNER_TEMP"/plane-cli-*.tgz --ignore-scripts --no-audit --no-fund --prefer-offline
+          PLANE_TUI_TEST_BIN="$PWD/tui/target/debug/plane-tui" \
+            PLANE_TUI_TEST_CLI="$RUNNER_TEMP/plane-dashboard-test/node_modules/plane-cli/dist/cli.js" \
+            npm test -- tests/smoke/dashboard.test.ts

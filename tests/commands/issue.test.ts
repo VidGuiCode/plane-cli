@@ -355,6 +355,7 @@ describe("assertIssueUpdateRoundTrip", () => {
 
 describe("issue rewrite inputs", () => {
   const html = "<h2>Plan</h2>\n<ol><li><strong>Ship</strong> &amp; verify</li></ol>";
+  const compact = "<h2>Plan</h2><ol><li><strong>Ship</strong> &amp; verify</li></ol>";
 
   it.each(["create", "update"])("%s sends HTML without adding a wrapper", async (verb) => {
     writeConfig();
@@ -363,8 +364,8 @@ describe("issue rewrite inputs", () => {
     mockFetch((_url, init) => {
       if (init?.method) {
         writes.push(init);
-        expect(JSON.parse(init.body as string).description_html).toBe(html);
-        return issue({ description_html: html });
+        expect(JSON.parse(init.body as string).description_html).toBe(compact);
+        return issue({ description_html: compact });
       }
       return { results: [issue()] };
     });
@@ -593,7 +594,13 @@ describe("issue list --search", () => {
       description_html: "<p>Handle <b>OAuth</b> callback</p>",
     },
     { id: "issue-2", sequence_id: 8, name: "Update roadmap", state: "state-1" },
-    { id: "issue-3", sequence_id: 9, name: "Unrelated", state: "state-1", description_html: "<p>login page copy</p>" },
+    {
+      id: "issue-3",
+      sequence_id: 9,
+      name: "Unrelated",
+      state: "state-1",
+      description_html: "<p>login page copy</p>",
+    },
   ];
 
   async function runSearch(query: string): Promise<unknown[]> {
@@ -682,9 +689,12 @@ describe("issue list --project ALL", () => {
     process.argv = ["node", "plane"];
     mockAllProjectsFetch();
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    await createIssueCommand().parseAsync(["list", "--project", "ALL", "--search", "deploy", "--json"], {
-      from: "user",
-    });
+    await createIssueCommand().parseAsync(
+      ["list", "--project", "ALL", "--search", "deploy", "--json"],
+      {
+        from: "user",
+      },
+    );
 
     const rows = JSON.parse(log.mock.calls[0][0] as string) as Array<{ identifier: string }>;
     expect(rows.map((r) => r.identifier)).toEqual(["BBB-2"]);
@@ -711,8 +721,20 @@ describe("issue list --project ALL", () => {
         const projectId = path.split("/projects/")[1].split("/")[0];
         body = {
           results: [
-            { id: `i-${projectId}`, sequence_id: 1, name: `Task in ${projectId}`, state: "s1", assignees: ["me-1"] },
-            { id: `o-${projectId}`, sequence_id: 2, name: `Other in ${projectId}`, state: "s1", assignees: ["someone-else"] },
+            {
+              id: `i-${projectId}`,
+              sequence_id: 1,
+              name: `Task in ${projectId}`,
+              state: "s1",
+              assignees: ["me-1"],
+            },
+            {
+              id: `o-${projectId}`,
+              sequence_id: 2,
+              name: `Other in ${projectId}`,
+              state: "s1",
+              assignees: ["someone-else"],
+            },
           ],
           next_page_results: false,
         };

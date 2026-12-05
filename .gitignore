@@ -15,3 +15,4 @@ skills/
 plane-cli-*.tgz
 .mimosa/
 .video_agent/
+tui/target/

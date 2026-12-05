@@ -92,6 +92,11 @@ async function findIssueBySeq(client, ws, projectId, style, seq, originalRef) {
 export function buildStateMap(states) {
     return new Map(states.map((s) => [s.id, s.name]));
 }
+export function stateIdFromIssue(issue) {
+    if (typeof issue.state === "string")
+        return issue.state;
+    return issue.state?.id ?? issue.state_detail?.id ?? null;
+}
 export function resolveState(issue, stateMap) {
     const s = issue.state;
     if (s && typeof s === "object" && "name" in s)
@@ -160,7 +165,8 @@ export function getMemberId(m) {
 }
 export async function resolveMember(client, ws, nameOrEmail) {
     const lower = nameOrEmail.toLowerCase();
-    const match = await findInResolverList(client, `workspaces/${ws}/members/`, (members) => members.find((m) => getMemberDisplayName(m).toLowerCase() === lower ||
+    const match = await findInResolverList(client, `workspaces/${ws}/members/`, (members) => members.find((m) => (UUID_RE.test(nameOrEmail) && getMemberId(m).toLowerCase() === lower) ||
+        getMemberDisplayName(m).toLowerCase() === lower ||
         (getMemberEmail(m)?.toLowerCase() ?? "") === lower));
     if (!match)
         throw new Error(`Member "${nameOrEmail}" not found in workspace "${ws}". Check with: plane members list`);
@@ -211,7 +217,7 @@ export function normalizeIssue(issue, stateMap, identifier, projectId) {
         title: issue.name,
         state: stateName,
         state_name: stateName,
-        state_id: typeof issue.state === "string" ? issue.state : null,
+        state_id: stateIdFromIssue(issue),
         labels: labelNames,
         label_ids: labelIds,
         dueDate: issue.target_date ?? null,

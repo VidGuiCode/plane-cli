@@ -30,12 +30,12 @@ export function createLabelCommand() {
                 projectId = requireActiveProject(config).id;
             }
             const labels = await fetchAll(client, `workspaces/${ws}/projects/${projectId}/labels/`);
-            if (labels.length === 0) {
-                printInfo("No labels found.");
-                return;
-            }
             if (opts.json) {
                 printJson(labels);
+                return;
+            }
+            if (labels.length === 0) {
+                printInfo("No labels found.");
                 return;
             }
             const rows = labels.map((l) => [`  ${l.id}`, l.name, l.color ?? ""]);

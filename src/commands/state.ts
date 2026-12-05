@@ -42,13 +42,13 @@ export function createStateCommand(): Command {
         const res = await client.get<unknown>(`workspaces/${ws}/projects/${projectId}/states/`);
         const states = unwrap<PlaneState>(res);
 
-        if (states.length === 0) {
-          printInfo("No states found.");
+        if (opts.json) {
+          printJson(states);
           return;
         }
 
-        if (opts.json) {
-          printJson(states);
+        if (states.length === 0) {
+          printInfo("No states found.");
           return;
         }
 

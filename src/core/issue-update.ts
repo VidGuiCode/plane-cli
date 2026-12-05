@@ -8,6 +8,7 @@ import {
   resolveIssueRef,
   resolveLabel,
   resolveMember,
+  stateIdFromIssue,
   UUID_RE,
 } from "./resolvers.js";
 import type { PlaneIssue, PlaneState } from "./types.js";
@@ -113,17 +114,6 @@ type IssueUpdateMismatch = {
   expected: unknown;
   actual: unknown;
 };
-
-function stateIdFromIssue(issue: PlaneIssue): string | null {
-  if (typeof issue.state === "string") return issue.state;
-  if (issue.state && typeof issue.state === "object" && "id" in issue.state) {
-    return String(issue.state.id);
-  }
-  if (issue.state_detail && typeof issue.state_detail === "object" && "id" in issue.state_detail) {
-    return String((issue.state_detail as PlaneState & { id?: string }).id);
-  }
-  return null;
-}
 
 function labelIdsFromIssue(issue: PlaneIssue): string[] {
   if (Array.isArray(issue.label_ids)) return issue.label_ids.map(String);

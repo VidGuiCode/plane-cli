@@ -33,13 +33,13 @@ export function createProjectCommand(): Command {
         const res = await client.get<unknown>(`workspaces/${ws}/projects/`);
         const projects = unwrap<PlaneProject>(res);
 
-        if (projects.length === 0) {
-          printInfo("No projects found.");
+        if (opts.json) {
+          printJson(projects);
           return;
         }
 
-        if (opts.json) {
-          printJson(projects);
+        if (projects.length === 0) {
+          printInfo("No projects found.");
           return;
         }
 

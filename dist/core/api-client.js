@@ -29,6 +29,9 @@ export class PlaneApiClient {
         this.maxRetries = options.retries ?? 3;
         this.baseDelay = options.retryDelay ?? 1000;
     }
+    forApiVersion(apiVersion, retries = this.maxRetries) {
+        return new PlaneApiClient({ ...this.options, apiVersion, retries, resolverCache: undefined });
+    }
     get baseUrl() {
         return this.options.baseUrl;
     }
@@ -54,7 +57,7 @@ export class PlaneApiClient {
     url(path) {
         const base = this.options.baseUrl.replace(/\/$/, "");
         const p = path.replace(/^\//, "");
-        return `${base}/api/v1/${p}`;
+        return `${base}/api/${this.options.apiVersion ?? "v1"}/${p}`;
     }
     sleep(ms) {
         return new Promise((resolve) => setTimeout(resolve, ms));

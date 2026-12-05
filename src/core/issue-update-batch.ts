@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readInputSync } from "./read-input.js";
 import { cacheBatchReads, type PlaneApiClient } from "./api-client.js";
 import { describeBatchError, getErrorMessage, ValidationError } from "./errors.js";
 import {
@@ -64,7 +64,7 @@ export function hasIssueUpdateFlags(fields: IssueUpdateFields): boolean {
 export function readIssueUpdateBatch(source: string): BatchEntry[] {
   let input: string;
   try {
-    input = readFileSync(source === "-" ? 0 : source, "utf8");
+    input = readInputSync(source);
   } catch (error) {
     const label = source === "-" ? "stdin" : JSON.stringify(source);
     throw new ValidationError(`Cannot read batch input from ${label}: ${getErrorMessage(error)}`);

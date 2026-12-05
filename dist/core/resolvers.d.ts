@@ -25,6 +25,7 @@ export declare function resolveIssueRef(client: PlaneReadClient, ws: string, act
     sequenceId?: number;
 }>;
 export declare function buildStateMap(states: PlaneState[]): Map<string, string>;
+export declare function stateIdFromIssue(issue: PlaneIssue): string | null;
 export declare function resolveState(issue: PlaneIssue, stateMap: Map<string, string>): string;
 /** Fetch the authenticated user's ID via /users/me/. */
 export declare function resolveCurrentUserId(client: PlaneReadClient): Promise<string>;

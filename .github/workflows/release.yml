@@ -12,15 +12,21 @@ permissions:
   contents: write
 
 jobs:
+  dashboard-packages:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/dashboard-packages.yml
+
   release:
+    needs: dashboard-packages
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -82,12 +88,21 @@ jobs:
             echo "Or if already installed: \`plane upgrade\`."
           } >> RELEASE_NOTES.md
 
-      - name: Create GitHub release with tarball asset
-        uses: softprops/action-gh-release@v2
+      - name: Download verified dashboard archives
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: plane-dashboard-*
+          path: dashboard-assets
+          merge-multiple: true
+
+      - name: Create GitHub release with CLI and dashboard archives
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
-          files: plane-cli-${{ steps.version.outputs.version }}.tgz
+          files: |
+            plane-cli-${{ steps.version.outputs.version }}.tgz
+            dashboard-assets/plane-dashboard-*.tgz
           fail_on_unmatched_files: true
 
       - name: Verify release asset is reachable

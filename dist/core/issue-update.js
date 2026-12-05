@@ -2,7 +2,7 @@ import { findInResolverList } from "./api-client.js";
 import { ValidationError } from "./errors.js";
 import { stripHtml } from "./html.js";
 import { readIssueDescription } from "./issue-description.js";
-import { resolveCurrentUserId, resolveIssueRef, resolveLabel, resolveMember, UUID_RE, } from "./resolvers.js";
+import { resolveCurrentUserId, resolveIssueRef, resolveLabel, resolveMember, stateIdFromIssue, UUID_RE, } from "./resolvers.js";
 export async function buildIssueUpdateBaseBody(client, workspace, fields) {
     const body = {};
     const title = fields.title ?? fields.name;
@@ -45,17 +45,6 @@ export async function resolveIssueUpdateParent(client, workspace, target, style,
         return null;
     const { issueId } = await resolveIssueRef(client, workspace, target.projectId, target.identifier, style, parent);
     return issueId;
-}
-function stateIdFromIssue(issue) {
-    if (typeof issue.state === "string")
-        return issue.state;
-    if (issue.state && typeof issue.state === "object" && "id" in issue.state) {
-        return String(issue.state.id);
-    }
-    if (issue.state_detail && typeof issue.state_detail === "object" && "id" in issue.state_detail) {
-        return String(issue.state_detail.id);
-    }
-    return null;
 }
 function labelIdsFromIssue(issue) {
     if (Array.isArray(issue.label_ids))

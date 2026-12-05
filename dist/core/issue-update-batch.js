@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readInputSync } from "./read-input.js";
 import { cacheBatchReads } from "./api-client.js";
 import { describeBatchError, getErrorMessage, ValidationError } from "./errors.js";
 import { assertIssueUpdateRoundTrip, buildIssueUpdateBaseBody, resolveIssueUpdateLabels, resolveIssueUpdateParent, resolveIssueUpdateState, validateIssueUpdateLabelIds, } from "./issue-update.js";
@@ -28,7 +28,7 @@ export function hasIssueUpdateFlags(fields) {
 export function readIssueUpdateBatch(source) {
     let input;
     try {
-        input = readFileSync(source === "-" ? 0 : source, "utf8");
+        input = readInputSync(source);
     }
     catch (error) {
         const label = source === "-" ? "stdin" : JSON.stringify(source);

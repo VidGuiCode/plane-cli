@@ -18,9 +18,12 @@ import { createPageCommand } from "./commands/page.js";
 import { createStateCommand } from "./commands/state.js";
 import { createDiscoverCommand } from "./commands/discover.js";
 import { createProfileCommand } from "./commands/profile.js";
+import { createDashboardCommand } from "./commands/dashboard.js";
 import { createUpgradeCommand, fetchLatestVersion, isNewer } from "./commands/upgrade.js";
 import { configureHelp } from "./core/help.js";
 import { setActiveCommand } from "./core/runtime.js";
+import { exitWithError } from "./core/errors.js";
+import { expandStdinValue } from "./core/stdin-value.js";
 
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json") as { version: string };
@@ -64,6 +67,7 @@ program.addCommand(createLogoutCommand());
 program.addCommand(createCompletionCommand(program));
 program.addCommand(createAccountCommand());
 program.addCommand(createWhereCommand());
+program.addCommand(createDashboardCommand());
 program.addCommand(createDiscoverCommand());
 program.addCommand(createMembersCommand());
 program.addCommand(createWorkspaceCommand());
@@ -89,4 +93,10 @@ program.hook("preAction", (_root, command) => {
   setActiveCommand(names.join(" "));
 });
 
-program.parseAsync(process.argv);
+let argv: string[];
+try {
+  argv = await expandStdinValue(process.argv);
+} catch (error) {
+  exitWithError(error, process.argv.includes("--json"));
+}
+program.parseAsync(argv);

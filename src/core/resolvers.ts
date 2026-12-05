@@ -157,6 +157,11 @@ export function buildStateMap(states: PlaneState[]): Map<string, string> {
   return new Map(states.map((s) => [s.id, s.name]));
 }
 
+export function stateIdFromIssue(issue: PlaneIssue): string | null {
+  if (typeof issue.state === "string") return issue.state;
+  return issue.state?.id ?? issue.state_detail?.id ?? null;
+}
+
 export function resolveState(issue: PlaneIssue, stateMap: Map<string, string>): string {
   const s = issue.state;
   if (s && typeof s === "object" && "name" in s) return s.name;
@@ -231,6 +236,7 @@ export async function resolveMember(
     (members: PlaneMember[]) =>
       members.find(
         (m) =>
+          (UUID_RE.test(nameOrEmail) && getMemberId(m).toLowerCase() === lower) ||
           getMemberDisplayName(m).toLowerCase() === lower ||
           (getMemberEmail(m)?.toLowerCase() ?? "") === lower,
       ),
@@ -314,7 +320,7 @@ export function normalizeIssue(
     title: issue.name,
     state: stateName,
     state_name: stateName,
-    state_id: typeof issue.state === "string" ? issue.state : null,
+    state_id: stateIdFromIssue(issue),
     labels: labelNames,
     label_ids: labelIds,
     dueDate: issue.target_date ?? null,

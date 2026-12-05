@@ -6,6 +6,7 @@ export interface PlaneClientOptions {
     resolverCache?: ResolverCache;
     retries?: number;
     retryDelay?: number;
+    apiVersion?: "v1" | "v2";
 }
 export declare class PlaneApiError extends Error {
     readonly status: number;
@@ -23,6 +24,7 @@ export declare class PlaneApiClient {
     private readonly maxRetries;
     private readonly baseDelay;
     constructor(options: PlaneClientOptions);
+    forApiVersion(apiVersion: "v1" | "v2", retries?: number): PlaneApiClient;
     get baseUrl(): string;
     get token(): string;
     get resolverCache(): ResolverCache | undefined;

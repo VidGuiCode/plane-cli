@@ -7,6 +7,7 @@ export interface PlaneClientOptions {
   resolverCache?: ResolverCache;
   retries?: number;
   retryDelay?: number;
+  apiVersion?: "v1" | "v2";
 }
 
 export class PlaneApiError extends Error {
@@ -50,6 +51,10 @@ export class PlaneApiClient {
     this.baseDelay = options.retryDelay ?? 1000;
   }
 
+  forApiVersion(apiVersion: "v1" | "v2", retries = this.maxRetries): PlaneApiClient {
+    return new PlaneApiClient({ ...this.options, apiVersion, retries, resolverCache: undefined });
+  }
+
   get baseUrl(): string {
     return this.options.baseUrl;
   }
@@ -84,7 +89,7 @@ export class PlaneApiClient {
   private url(path: string): string {
     const base = this.options.baseUrl.replace(/\/$/, "");
     const p = path.replace(/^\//, "");
-    return `${base}/api/v1/${p}`;
+    return `${base}/api/${this.options.apiVersion ?? "v1"}/${p}`;
   }
 
   private sleep(ms: number): Promise<void> {

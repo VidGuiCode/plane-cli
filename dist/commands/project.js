@@ -22,12 +22,12 @@ export function createProjectCommand() {
             const ws = opts.workspace ?? requireActiveWorkspace(config);
             const res = await client.get(`workspaces/${ws}/projects/`);
             const projects = unwrap(res);
-            if (projects.length === 0) {
-                printInfo("No projects found.");
-                return;
-            }
             if (opts.json) {
                 printJson(projects);
+                return;
+            }
+            if (projects.length === 0) {
+                printInfo("No projects found.");
                 return;
             }
             const rows = projects.map((p) => [

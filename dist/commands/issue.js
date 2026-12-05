@@ -1,3 +1,4 @@
+import { createIssuePanelCommand, issueWebUrl } from "./issue-panel.js";
 import { Command } from "commander";
 import { spawn } from "node:child_process";
 import { loadConfig, createClient, requireActiveWorkspace, requireActiveProject, requireActiveAccount, } from "../core/config-store.js";
@@ -192,6 +193,8 @@ export function createIssueCommand() {
             const stateMap = buildStateMap(unwrap(stateRes));
             if (opts.json) {
                 const normalized = normalizeIssue(issue, stateMap, identifier, projectId);
+                normalized.descriptionText =
+                    issue.description_stripped || stripHtml(issue.description_html ?? "") || null;
                 if (opts.fields)
                     warnUnknownFields(normalized, opts.fields);
                 printJson(opts.fields ? projectIssueFields(normalized, opts.fields) : normalized);
@@ -726,7 +729,7 @@ export function createIssueCommand() {
             const style = client.issuesSegment();
             // Get baseUrl from active account for constructing the web URL
             const account = requireActiveAccount(config);
-            const baseUrl = account.baseUrl.replace(/\/$/, ""); // Remove trailing slash
+            const baseUrl = account.baseUrl;
             let activeProjectId;
             let activeProjectIdentifier;
             if (opts.project) {
@@ -743,7 +746,7 @@ export function createIssueCommand() {
             const issue = await client.get(`workspaces/${ws}/projects/${projectId}/${style}/${issueId}/`);
             // Construct the Plane web URL
             // Format: {baseUrl}/{workspace}/projects/{project_identifier}/issues/{sequence_id}
-            const url = `${baseUrl}/${ws}/projects/${identifier}/issues/${issue.sequence_id}`;
+            const url = issueWebUrl(baseUrl, ws, identifier, issue.sequence_id);
             // Open the URL in the default browser (cross-platform)
             const platform = process.platform;
             const command = platform === "darwin" ? "open" : platform === "win32" ? "start" : "xdg-open";
@@ -874,6 +877,7 @@ export function createIssueCommand() {
             exitWithError(err, Boolean(opts.json));
         }
     });
+    command.addCommand(createIssuePanelCommand());
     return command;
 }
 function collect(value, previous) {
@@ -970,15 +974,15 @@ function applyIssueFilters(issues, filters, stateList, identifier) {
     return result;
 }
 function renderIssueList(entries, opts, columns) {
-    if (entries.length === 0) {
-        printInfo("No issues found.");
-        return;
-    }
     if (opts.json) {
         const normalized = entries.map(({ issue, identifier, projectId, stateMap }) => normalizeIssue(issue, stateMap, identifier, projectId));
-        if (opts.fields)
+        if (opts.fields && normalized.length > 0)
             warnUnknownFields(normalized[0], opts.fields);
         printJson(opts.fields ? normalized.map((n) => projectIssueFields(n, opts.fields)) : normalized);
+        return;
+    }
+    if (entries.length === 0) {
+        printInfo("No issues found.");
         return;
     }
     const rows = entries.map(({ issue, identifier, projectId, stateMap }) => {
@@ -1007,7 +1011,10 @@ async function listIssuesAllProjects(client, ws, opts) {
     const columns = resolveIssueColumns(opts.columns);
     const projects = await fetchProjects(client, ws);
     if (projects.length === 0) {
-        printInfo("No projects found in this workspace.");
+        if (opts.json)
+            printJson([]);
+        else
+            printInfo("No projects found in this workspace.");
         return;
     }
     const style = client.issuesSegment();

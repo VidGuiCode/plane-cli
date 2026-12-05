@@ -14,7 +14,7 @@ import {
   resolveProjectContext,
   type PagesCapability,
 } from "../core/discovery.js";
-import { getMemberDisplayName, getMemberEmail } from "../core/resolvers.js";
+import { getMemberDisplayName, getMemberEmail, getMemberId } from "../core/resolvers.js";
 import { printJson } from "../core/output.js";
 
 const PRIORITIES = ["urgent", "high", "medium", "low", "none"] as const;
@@ -357,6 +357,7 @@ export function createDiscoverCommand(): Command {
               },
               items: members.map((member) => ({
                 id: member.id,
+                userId: getMemberId(member),
                 displayName: getMemberDisplayName(member),
                 email: getMemberEmail(member) ?? null,
                 role: member.role,

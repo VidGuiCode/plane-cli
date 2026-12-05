@@ -1,3 +1,4 @@
+import { createIssuePanelCommand, issueWebUrl } from "./issue-panel.js";
 import { Command } from "commander";
 import { spawn } from "node:child_process";
 import {
@@ -328,6 +329,8 @@ export function createIssueCommand(): Command {
 
           if (opts.json) {
             const normalized = normalizeIssue(issue, stateMap, identifier, projectId);
+            normalized.descriptionText =
+              issue.description_stripped || stripHtml(issue.description_html ?? "") || null;
             if (opts.fields) warnUnknownFields(normalized, opts.fields);
             printJson(opts.fields ? projectIssueFields(normalized, opts.fields) : normalized);
             return;
@@ -1062,7 +1065,7 @@ export function createIssueCommand(): Command {
 
           // Get baseUrl from active account for constructing the web URL
           const account = requireActiveAccount(config);
-          const baseUrl = account.baseUrl.replace(/\/$/, ""); // Remove trailing slash
+          const baseUrl = account.baseUrl;
 
           let activeProjectId: string | undefined;
           let activeProjectIdentifier: string | undefined;
@@ -1091,7 +1094,7 @@ export function createIssueCommand(): Command {
 
           // Construct the Plane web URL
           // Format: {baseUrl}/{workspace}/projects/{project_identifier}/issues/{sequence_id}
-          const url = `${baseUrl}/${ws}/projects/${identifier}/issues/${issue.sequence_id}`;
+          const url = issueWebUrl(baseUrl, ws, identifier, issue.sequence_id);
 
           // Open the URL in the default browser (cross-platform)
           const platform = process.platform;
@@ -1275,6 +1278,7 @@ export function createIssueCommand(): Command {
       },
     );
 
+  command.addCommand(createIssuePanelCommand());
   return command;
 }
 
@@ -1423,19 +1427,19 @@ function renderIssueList(
   opts: { json?: boolean; fields?: string },
   columns: string[],
 ): void {
-  if (entries.length === 0) {
-    printInfo("No issues found.");
-    return;
-  }
-
   if (opts.json) {
     const normalized = entries.map(({ issue, identifier, projectId, stateMap }) =>
       normalizeIssue(issue, stateMap, identifier, projectId),
     );
-    if (opts.fields) warnUnknownFields(normalized[0], opts.fields);
+    if (opts.fields && normalized.length > 0) warnUnknownFields(normalized[0], opts.fields);
     printJson(
       opts.fields ? normalized.map((n) => projectIssueFields(n, opts.fields!)) : normalized,
     );
+    return;
+  }
+
+  if (entries.length === 0) {
+    printInfo("No issues found.");
     return;
   }
 
@@ -1487,7 +1491,8 @@ async function listIssuesAllProjects(
   const columns = resolveIssueColumns(opts.columns);
   const projects = await fetchProjects(client, ws);
   if (projects.length === 0) {
-    printInfo("No projects found in this workspace.");
+    if (opts.json) printJson([]);
+    else printInfo("No projects found in this workspace.");
     return;
   }
 

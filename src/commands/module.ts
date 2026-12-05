@@ -104,13 +104,13 @@ export function createModuleCommand(): Command {
           `workspaces/${ws}/projects/${projectId}/modules/`,
         );
 
-        if (modules.length === 0) {
-          printInfo("No modules found.");
+        if (opts.json) {
+          printJson(modules);
           return;
         }
 
-        if (opts.json) {
-          printJson(modules);
+        if (modules.length === 0) {
+          printInfo("No modules found.");
           return;
         }
 

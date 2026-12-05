@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readInputSync } from "./read-input.js";
 import { dirname, extname, resolve } from "node:path";
 import { parse } from "yaml";
 import { cacheBatchReads } from "./api-client.js";
@@ -24,7 +24,7 @@ const command = "plane issue bulk-create";
 export function readIssueCreateBatch(source) {
     let input;
     try {
-        input = readFileSync(source === "-" ? 0 : source, "utf8").replace(/^\uFEFF/, "");
+        input = readInputSync(source).replace(/^\uFEFF/, "");
     }
     catch (error) {
         throw new ValidationError(`Cannot read batch input: ${getErrorMessage(error)}`);

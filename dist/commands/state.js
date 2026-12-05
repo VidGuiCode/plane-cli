@@ -29,12 +29,12 @@ export function createStateCommand() {
             }
             const res = await client.get(`workspaces/${ws}/projects/${projectId}/states/`);
             const states = unwrap(res);
-            if (states.length === 0) {
-                printInfo("No states found.");
-                return;
-            }
             if (opts.json) {
                 printJson(states);
+                return;
+            }
+            if (states.length === 0) {
+                printInfo("No states found.");
                 return;
             }
             // Sort by group order
